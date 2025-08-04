@@ -1,0 +1,44 @@
+<h2>Admin Panel - Upload Ad Videos</h2>
+
+<form id="uploadForm">
+  <input type="file" name="video" accept="video/*" required>
+  <button type="submit">Upload</button>
+</form>
+
+<ul id="videoList"></ul>
+
+<script>
+  async function fetchVideos() {
+    const res = await fetch('/list');
+    const files = await res.json();
+    const list = document.getElementById('videoList');
+    list.innerHTML = '';
+    files.forEach(file => {
+      const li = document.createElement('li');
+      li.textContent = file;
+      const delBtn = document.createElement('button');
+      delBtn.textContent = 'Delete';
+      delBtn.onclick = async () => {
+        await fetch('/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: file }),
+        });
+        fetchVideos();
+      };
+      li.appendChild(delBtn);
+      list.appendChild(li);
+    });
+  }
+
+  document.getElementById('uploadForm').onsubmit = async e => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    await fetch('/upload', { method: 'POST', body: formData });
+    e.target.reset();
+    fetchVideos();
+  };
+
+  fetchVideos();
+</script>
+
